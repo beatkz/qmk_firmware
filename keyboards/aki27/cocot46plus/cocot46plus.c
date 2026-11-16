@@ -281,6 +281,11 @@ void render_logo(void) {
     oled_write_P(cocot_logo, false);
 };
 
+static char to_1x(uint8_t x) {
+    x &= 0x0f;
+    return x < 10 ? x + '0' : x + 'a' - 10;
+}
+
 void oled_write_layer_state(void) {
 
     // int cpi = pointing_device_get_cpi();
@@ -288,31 +293,8 @@ void oled_write_layer_state(void) {
     int scroll_div = scrl_div_array[cocot_config.scrl_div];
     int angle = angle_array[cocot_config.rotation_angle];
 
-    switch (get_highest_layer(layer_state | default_layer_state)) {
-        case 0:
-            oled_write_P(PSTR("______"), false);
-            break;
-        case 1:
-            oled_write_P(PSTR("1_____"), false);
-            break;
-        case 2:
-            oled_write_P(PSTR("_2____"), false);
-            break;
-        case 3:
-            oled_write_P(PSTR("__3___"), false);
-            break;
-        case 4:
-            oled_write_P(PSTR("___4__"), false);
-            break;
-        case 5:
-            oled_write_P(PSTR("____5_"), false);
-            break;
-        case 6:
-            oled_write_P(PSTR("_____6"), false);
-            break;
-        default:
-            oled_write_P(PSTR(" Undef"), false);
-            break;
+    for (uint8_t i = 1; i < 7; i++) {
+        oled_write_char((layer_state_is(i) ? to_1x(i) : '-'), false);
     }
     if (cocot_get_scroll_mode()){
         oled_write_P(PSTR("/S/"), false);
